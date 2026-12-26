@@ -7,7 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
-Cleanup after the first `:checkhealth` on 0.12.6.
+Cleanup after the first `:checkhealth` on 0.12.6, and a visible macro recording.
+
+### Added
+
+- **Macro recording indicator**: a red `recording @x` box at the top of the screen for as long as the recording runs
+  (noice skipped the message by default), and `● REC @x` at the left of the statusline. which-key switches itself off
+  while a macro records, so a stray `qj` used to look like broken key hints.
 
 ### Changed
 
@@ -27,6 +33,8 @@ Cleanup after the first `:checkhealth` on 0.12.6.
 - `scripts/sync-plugins` killed mid-run (a timeout, Ctrl-C, a closed terminal) left `lazy-lock.json` modified. Bash ran
   its EXIT trap with `$?` = 0, so the restore was skipped and every retry refused the uncommitted lockfile. It now puts
   the lockfile back and exits 129, 130 or 143; gate-selftest's `sync-killed` case covers it.
+- CI on `ubuntu-latest` failed from 2026-11-23, when the image moved from Ubuntu 24.04 to 26.04: the cached Mason tools
+  had been built on the old image's Python. The cache key now names the runner image.
 
 ## [2.0.0] - 2026-10-11
 

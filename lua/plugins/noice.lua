@@ -33,6 +33,22 @@ noice.setup({
     lsp_doc_border = true,
   },
   views = {
+    -- "recording @x": a popup has no timeout, so it stays up until the recording stops
+    recording = {
+      backend = "popup",
+      relative = "editor",
+      enter = false,
+      focusable = false,
+      zindex = 70,
+      position = { row = 1, col = "50%" },
+      size = { width = "auto", height = "auto" },
+      border = { style = "rounded", padding = { 0, 2 } },
+      win_options = {
+        winbar = "",
+        foldenable = false,
+        winhighlight = "Normal:RecordingMacro,FloatBorder:RecordingMacro",
+      },
+    },
     cmdline_popup = {
       border = {
         style = "rounded",
@@ -70,6 +86,12 @@ noice.setup({
     },
   },
   routes = {
+    -- Noice's default routes skip every showmode message; keep the macro one. A forgotten
+    -- recording also switches which-key off, so it must be visible.
+    {
+      view = "recording",
+      filter = { event = "msg_showmode", find = "recording @" },
+    },
     {
       filter = {
         event = "msg_show",
@@ -97,10 +119,19 @@ local function set_noice_cmdline_hl()
   vim.api.nvim_set_hl(0, "FloatBorder", { bg = bg, fg = border_fg })
 end
 
+-- Red marker for a running macro recording: the popup above and lualine's REC component
+local function set_recording_hl()
+  vim.api.nvim_set_hl(0, "RecordingMacro", { fg = "#FFFFFF", bg = "#D70000", bold = true })
+end
+
 vim.api.nvim_create_autocmd("ColorScheme", {
   group = vim.api.nvim_create_augroup("NoiceCmdlineOpaque", { clear = true }),
-  callback = set_noice_cmdline_hl,
+  callback = function()
+    set_noice_cmdline_hl()
+    set_recording_hl()
+  end,
 })
 
 -- Apply immediately in case the colorscheme is already loaded.
 set_noice_cmdline_hl()
+set_recording_hl()

@@ -147,6 +147,54 @@ local function inert_checks(t)
   end
 end
 
+-- A macro recording must be impossible to miss: which-key switches itself off while one runs,
+-- so a stray `qj` looks like a broken config. Noice shows "recording @j" for as long as it
+-- lasts (its default routes drop every showmode message) and the statusline shows REC @j.
+local function recording_checks(t)
+  local function popup()
+    for _, win in ipairs(vim.api.nvim_list_wins()) do
+      if vim.api.nvim_win_get_config(win).relative ~= "" then
+        local lines = vim.api.nvim_buf_get_lines(vim.api.nvim_win_get_buf(win), 0, -1, false)
+        if table.concat(lines, "\n"):find("recording @j", 1, true) then
+          return true
+        end
+      end
+    end
+    return false
+  end
+  local function statusline()
+    require("lualine").refresh({ force = true })
+    return vim.api.nvim_eval_statusline(vim.o.statusline, { winid = 0 }).str
+  end
+
+  local saved = vim.fn.getreginfo("j")
+  vim.api.nvim_feedkeys("qj", "nx", false)
+  if vim.fn.reg_recording() ~= "j" then
+    t.fail("recording:setup", "qj did not start a recording")
+    return
+  end
+  if not vim.wait(3000, popup, 50) then
+    t.fail("recording:message", "no floating window shows 'recording @j' while a macro records")
+  end
+  local line = statusline()
+  if not line:find("REC @j", 1, true) then
+    t.fail("recording:statusline", ("no 'REC @j' in the statusline while recording: %q"):format(line))
+  end
+
+  vim.api.nvim_feedkeys("q", "nx", false)
+  local gone = vim.wait(3000, function()
+    return not popup()
+  end, 50)
+  if not gone then
+    t.fail("recording:message", "'recording @j' is still shown after the recording stopped")
+  end
+  line = statusline()
+  if line:find("REC @", 1, true) then
+    t.fail("recording:statusline", ("'REC @' stays in the statusline after recording: %q"):format(line))
+  end
+  vim.fn.setreg("j", saved)
+end
+
 -- nvim-treesitter `main` (F2, F3, F24): textobject maps are buffer-local, folds use the
 -- native foldexpr, and the master-era maps are gone, so the built-in motions come back.
 local function treesitter_checks(t)
@@ -506,6 +554,7 @@ local cases = {
     check = function(_, t)
       keymap_checks(t)
       inert_checks(t)
+      recording_checks(t)
     end,
   },
   {
