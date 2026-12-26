@@ -365,8 +365,9 @@ every push to `main`, on demand (`workflow_dispatch`), and weekly. Each run uses
 1. `scripts/bootstrap-linux` installs what a Linux VM gets: Neovim, the tree-sitter CLI, stylua, uv, node when the
    runner's is too old, and the apt toolchain, at the versions in `scripts/versions.env`.
 2. The checkout is linked as `~/.config/nvim`, and the data dir `~/.local/share/nvim` (plugins, Mason packages, parsers)
-   is restored from the cache. The key covers `lazy-lock.json`, `scripts/versions.env` and the Mason, LSP and treesitter
-   plugin files, so any change to them starts clean.
+   is restored from the cache. The key covers the runner image (Mason's Python tools only run on the image they were built
+   on), `lazy-lock.json`, `scripts/versions.env` and the Mason, LSP and treesitter plugin files, so any change to them
+   starts clean.
 3. `scripts/sync-plugins`, as on a VM (below).
 4. `stylua --check .` and `luacheck lua/ after/ test/smoke`.
 5. `scripts/smoke --seed-from ~/.local/share/nvim`. The weekly run adds `scripts/smoke --strict`, so plugin deprecations

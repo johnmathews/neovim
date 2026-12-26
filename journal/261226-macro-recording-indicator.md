@@ -36,3 +36,7 @@ yamlfix, yamllint) had virtual environments built on pyenv's Python 3.10.12, whi
 `:MasonInstall --force` for all six, which rebuilt them on 3.13.2. The smoke sandbox keeps its own copy of the Mason
 directory and `--seed-from` never overwrites it, so `~/.cache/nvim-smoke/<version>/data/nvim/mason` has to be moved away
 and seeded again after such a repair.
+
+CI had the same class of fault. `ubuntu-latest` moved from Ubuntu 24.04 to 26.04, and the cache key named only the OS
+family and architecture, so the x86_64 job restored virtual environments built on the old image's Python. The weekly run
+on `main` had failed since 2026-11-23. The key now uses the runner's `ImageOS`.
