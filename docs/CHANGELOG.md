@@ -7,7 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
-Cleanup after the first `:checkhealth` on 0.12.6.
+Cleanup after the first `:checkhealth` on 0.12.6, and a visible macro recording.
+
+### Added
+
+- **Macro recording indicator**: a red `recording @x` box at the top of the screen for as long as the recording runs
+  (noice skipped the message by default), and `● REC @x` at the left of the statusline. which-key switches itself off
+  while a macro records, so a stray `qj` used to look like broken key hints.
 
 ### Changed
 

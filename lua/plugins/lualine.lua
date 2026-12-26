@@ -46,6 +46,12 @@ local function symbols_outline()
   return symbols
 end
 
+-- "● REC @j" while a macro records, nothing otherwise
+local function macro_recording()
+  local register = vim.fn.reg_recording()
+  return register ~= "" and "● REC @" .. register or ""
+end
+
 local function Current_col()
   ---@diagnostic disable-next-line: deprecated
   local unpack_fn = table.unpack or unpack -- 5.1 compatibility
@@ -109,6 +115,12 @@ lualine.setup({
   sections = {
     lualine_a = {
       {
+        macro_recording,
+        color = "RecordingMacro", -- lua/plugins/noice.lua
+        padding = { left = 2, right = 2 },
+        separator = { left = "", right = "" },
+      },
+      {
         "searchcount",
         maxcount = 999,
         timout = 500,
@@ -163,4 +175,13 @@ lualine.setup({
     "symbols-outline",
     "toggleterm",
   },
+})
+
+-- Show and clear REC at once instead of on lualine's next timed refresh. Scheduled, because
+-- reg_recording() still returns the register while RecordingLeave runs.
+vim.api.nvim_create_autocmd({ "RecordingEnter", "RecordingLeave" }, {
+  group = vim.api.nvim_create_augroup("LualineRecording", { clear = true }),
+  callback = vim.schedule_wrap(function()
+    lualine.refresh({ force = true })
+  end),
 })

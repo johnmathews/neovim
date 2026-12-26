@@ -410,6 +410,8 @@ sideways).
 
 - **Discover keymaps:** Press `<Tab>tk` to search all keymaps via Telescope
 - **Which-key:** Press `<Space>` and wait to see available leader key mappings
+- **No which-key popup?** Look for a red `recording @x` box and `● REC @x` in the statusline: which-key is off while a
+  macro records. Press `q` in normal mode to stop the recording.
 - **Help:** Use `:h <topic>` or `<Tab>h` (Telescope help) to search documentation
 
 ---
