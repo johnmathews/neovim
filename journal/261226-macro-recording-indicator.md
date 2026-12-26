@@ -27,6 +27,12 @@ In insert mode the box reads `-- INSERT --recording @j`, because Neovim sends bo
 - Smoke case `lua`, checks `recording:message` and `recording:statusline`: both red on the old config, green after.
 - In a real terminal (tmux): the box and the marker appeared after `qj`, were still there 8 seconds later in insert
   mode, stayed with nvim-tree focused, and went away on `q`.
-- `python` and `sql` fail on this Mac with and without this change: six Mason tools (basedpyright, black, isort, sqlfluff,
-  yamlfix, yamllint) have virtual environments built on pyenv's Python 3.10.12, which is no longer installed. With
-  basedpyright and sqlfluff rebuilt on Python 3.13 inside the smoke sandbox, all 12 cases and every self-test pass.
+- `scripts/smoke` passes for all 12 cases, and `gate-selftest` catches every case.
+
+## Found on the Way
+
+`python` and `sql` failed on this Mac before the change too. Six Mason tools (basedpyright, black, isort, sqlfluff,
+yamlfix, yamllint) had virtual environments built on pyenv's Python 3.10.12, which had been uninstalled. The fix was
+`:MasonInstall --force` for all six, which rebuilt them on 3.13.2. The smoke sandbox keeps its own copy of the Mason
+directory and `--seed-from` never overwrites it, so `~/.cache/nvim-smoke/<version>/data/nvim/mason` has to be moved away
+and seeded again after such a repair.
